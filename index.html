@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đồ án môi trường</title>
+    <style>
+        :root {
+            --primary: #00b4d8;
+            --success: #2b9348;
+            --danger: #e63946;
+            --warning: #ffb703;
+            --bg-gradient: linear-gradient(135deg, #e0fbfc 0%, #90e0ef 100%);
+            --card-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .app-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title-main {
+            color: var(--success);
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .rules-box {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: left;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            width: 100%;
+            line-height: 1.6;
+        }
+
+        .rules-box p {
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .btn {
+            width: 80%;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary {
+            background: var(--success);
+            box-shadow: 0 4px 15px rgba(43, 147, 72, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); background: #237a3b; }
+
+        .btn-secondary {
+            background: var(--primary);
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.3);
+        }
+        .btn-secondary:hover { transform: translateY(-2px); background: #0096c7; }
+
+        .dashboard {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .stats-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+        .score-badge {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        
+        .high-score-badge {
+            background: var(--warning);
+            color: #333;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .lives {
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        canvas {
+            background: #f8fcfb;
+            border-radius: 16px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.05);
+            display: block;
+            border: 2px solid #e0f2f1;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #777;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div id="startScreen" class="screen active">
+            <h1 class="title-main">Đồ án<br>Môi trường</h1>
+            <p class="subtitle">Bảo vệ không khí xanh!</p>
+            <div style="margin-bottom: 20px; font-weight: bold; color: var(--warning);">
+                🏆 Kỷ lục hiện tại: <span id="startHighScoreVal">0</span>
+            </div>
+            
+            <button class="btn btn-primary" onclick="startGame()">Bắt đầu trò chơi ngay</button>
+            <button class="btn btn-secondary" onclick="showInstructions()">Hướng dẫn</button>
+        </div>
+
+        <div id="instructionsScreen" class="screen">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">Hướng dẫn chơi</h2>
+            <div class="rules-box">
+                <p>👉 <strong>Di chuyển:</strong> Vuốt màn hình sang trái/phải hoặc dùng phím mũi tên ⬅️ ➡️.</p>
+                <p>✅ <strong style="color: var(--success);">Đồ tốt (Màu xanh):</strong> Hứng các vật phẩm (🌳, 🍃, 💧) để cộng 10 điểm.</p>
+                <p>❌ <strong style="color: var(--danger);">Nguy hiểm (Màu đỏ):</strong> Tránh khí thải, rác (💨, 🏭, 🛢️). Chạm vào sẽ mất 1 ❤️.</p>
+                <p>🏆 <strong>Mục tiêu:</strong> Phá vỡ kỷ lục cao nhất!</p>
+            </div>
+            <button class="btn btn-secondary" onclick="showStartScreen()">Quay lại Trang chính</button>
+        </div>
+
+        <div id="gameScreen" class="screen">
+            <div class="dashboard">
+                <div class="stats-group">
+                    <div class="score-badge">Điểm: <span id="scoreVal">0</span></div>
+                    <div class="high-score-badge">Kỷ lục: <span id="gameHighScoreVal">0</span></div>
+                </div>
+                <div class="lives" id="livesVal">❤️❤️❤️❤️❤️</div>
+            </div>
+
+            <canvas id="gameCanvas" width="360" height="460"></canvas>
+            
+            <button class="btn btn-primary" id="restartBtn" style="display: none; margin-top: 15px;" onclick="startGame()">Chơi lại ngay</button>
+            <button class="btn btn-secondary" id="homeBtn" style="display: none;" onclick="showStartScreen()">Về Trang chủ</button>
+        </div>
+
+    </div>
+    
+    <div class="footer">Code by Trang Hải An 24130004</div>
+
+    <script>
+        // --- Quản lý điểm kỷ lục (High Score) bằng LocalStorage ---
+        let highScore = localStorage.getItem('doAnMoiTruong_HighScore') || 0;
+        document.getElementById('startHighScoreVal').innerText = highScore;
+        document.getElementById('gameHighScoreVal').innerText = highScore;
+
+        // --- Quản lý luồng màn hình ---
+        const startScreen = document.getElementById('startScreen');
+        const instructionsScreen = document.getElementById('instructionsScreen');
+        const gameScreen = document.getElementById('gameScreen');
+
+        function switchScreen(screenToShow) {
+            startScreen.classList.remove('active');
+            instructionsScreen.classList.remove('active');
+            gameScreen.classList.remove('active');
+            screenToShow.classList.add('active');
+        }
+
+        function showStartScreen() {
+            gameActive = false;
+            document.getElementById('startHighScoreVal').innerText = highScore; // Cập nhật lại ở màn hình chính
+            switchScreen(startScreen);
+        }
+
+        function showInstructions() {
+            switchScreen(instructionsScreen);
+        }
+
+        // --- Logic Game ---
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let score = 0;
+        let lives = 5;
+        let gameActive = false;
+        let animationId;
+        let itemSpawner;
+
+        const player = { x: 140, y: 420, width: 80, height: 20, speed: 8, dx: 0 };
+        let items = [];
+
+        document.addEventListener("keydown", (e) => {
+            if (!gameActive) return;
+            if (e.key === "ArrowLeft") player.dx = -player.speed;
+            if (e.key === "ArrowRight") player.dx = player.speed;
+        });
+        document.addEventListener("keyup", (e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") player.dx = 0;
+        });
+
+        canvas.addEventListener("touchmove", (e) => {
+            if (!gameActive) return;
+            let touchX = e.touches[0].clientX - canvas.getBoundingClientRect().left;
+            player.x = touchX - player.width / 2;
+        });
+
+        function createItem() {
+            if (!gameActive) return;
+            const isGood = Math.random() > 0.35; 
+            const goodIcons = ['🌳', '🍃', '💧'];
+            const badIcons = ['💨', '🏭', '🛢️'];
+            
+            items.push({
+                x: Math.random() * (canvas.width - 40) + 10, // Giữ vật phẩm không sát mép
+                y: -30,
+                size: 26,
+                speed: Math.random() * 2.5 + 2,
+                type: isGood ? 'good' : 'bad',
+                icon: isGood ? goodIcons[Math.floor(Math.random()*goodIcons.length)] : badIcons[Math.floor(Math.random()*badIcons.length)]
+            });
+            
+            itemSpawner = setTimeout(createItem, Math.random() * 800 + 600);
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = '#00b4d8';
+            ctx.beginPath();
+            ctx.roundRect(player.x, player.y, player.width, player.height, 10);
+            ctx.fill();
+        }
+
+        function drawItems() {
+            ctx.font = "26px Arial";
+            items.forEach(item => {
+                // 1. Vẽ vầng sáng (Aura Effect) màu Xanh / Đỏ
+                ctx.beginPath();
+                ctx.arc(item.x + 15, item.y - 8, 22, 0, Math.PI * 2); 
+                
+                if (item.type === 'good') {
+                    ctx.fillStyle = "rgba(43, 147, 72, 0.25)"; // Màu xanh lá mờ
+                    ctx.shadowColor = "rgba(43, 147, 72, 0.8)";
+                } else {
+                    ctx.fillStyle = "rgba(230, 57, 70, 0.25)"; // Màu đỏ mờ
+                    ctx.shadowColor = "rgba(230, 57, 70, 0.8)";
+                }
+                
+                ctx.shadowBlur = 10; // Độ nhòe của bóng sáng
+                ctx.fill();
+                
+                // 2. Reset hiệu ứng bóng và vẽ Icon đè lên trên
+                ctx.shadowBlur = 0;
+                ctx.fillText(item.icon, item.x, item.y);
+            });
+        }
+
+        function updateLogic() {
+            player.x += player.dx;
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+
+            for (let i = 0; i < items.length; i++) {
+                let item = items[i];
+                item.y += item.speed;
+
+                if (item.y + item.size > player.y && item.y < player.y + player.height &&
+                    item.x + item.size > player.x && item.x < player.x + player.width) {
+                    
+                    if (item.type === 'good') {
+                        score += 10;
+                    } else {
+                        lives -= 1;
+                        updateLives();
+                    }
+                    
+                    items.splice(i, 1); i--;
+                    document.getElementById('scoreVal').innerText = score;
+                    checkGameOver();
+                    continue;
+                }
+
+                if (item.y > canvas.height) {
+                    items.splice(i, 1); i--;
+                }
+            }
+        }
+
+        function updateLives() {
+            let hearts = "";
+            for (let i = 0; i < lives; i++) hearts += "❤️";
+            document.getElementById('livesVal').innerText = hearts || "Hết!";
+        }
+
+        function checkGameOver() {
+            if (lives <= 0) {
+                gameActive = false;
+                clearTimeout(itemSpawner); 
+                
+                // Cập nhật kỷ lục nếu điểm hiện tại cao hơn
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('doAnMoiTruong_HighScore', highScore);
+                    document.getElementById('gameHighScoreVal').innerText = highScore;
+                }
+                
+                ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#e63946";
+                ctx.font = "bold 30px 'Segoe UI'";
+                ctx.fillText("GAME OVER", canvas.width/2 - 85, canvas.height/2 - 30);
+                
+                ctx.fillStyle = "#333";
+                ctx.font = "18px 'Segoe UI'";
+                ctx.fillText("Điểm của bạn: " + score, canvas.width/2 - 60, canvas.height/2 + 10);
+                
+                if (score >= highScore && score > 0) {
+                    ctx.fillStyle = "#ffb703";
+                    ctx.font = "bold 20px 'Segoe UI'";
+                    ctx.fillText("🎉 KỶ LỤC MỚI! 🎉", canvas.width/2 - 85, canvas.height/2 + 45);
+                }
+                
+                document.getElementById('restartBtn').style.display = "block";
+                document.getElementById('homeBtn').style.display = "block";
+            }
+        }
+
+        function startGame() {
+            score = 0; 
+            lives = 5; 
+            items = []; 
+            player.x = 140;
+            
+            document.getElementById('scoreVal').innerText = score;
+            document.getElementById('gameHighScoreVal').innerText = highScore;
+            updateLives();
+            
+            document.getElementById('restartBtn').style.display = "none";
+            document.getElementById('homeBtn').style.display = "none";
+            
+            switchScreen(gameScreen);
+            gameActive = true;
+            
+            cancelAnimationFrame(animationId);
+            clearTimeout(itemSpawner);
+            
+            createItem();
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawPlayer();
+            drawItems();
+            updateLogic();
+            
+            animationId = requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>
